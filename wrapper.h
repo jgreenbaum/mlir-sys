@@ -42,3 +42,15 @@
 #include <mlir-c/Support.h>
 #include <mlir-c/Target/LLVMIR.h>
 #include <mlir-c/Transforms.h>
+#if defined(CARGO_FEATURE_CIRCT_COMB_DIALECT)
+#include "circt-c/Dialect/Comb.h"
+#endif
+#if defined(CARGO_FEATURE_CIRCT_HW_DIALECT)
+#include "circt-c/Dialect/HW.h"
+#endif
+#if defined(CARGO_FEATURE_CIRCT_LTL_DIALECT)
+#include "circt-c/Dialect/LTL.h"
+#endif
+#if defined(CARGO_FEATURE_CIRCT_SV_DIALECT)
+#include "circt-c/Dialect/SV.h"
+#endif 

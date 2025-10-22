@@ -11,5 +11,17 @@ readme = "README.md"
 links = "MLIR"
 license-file = "LICENSE"
 
+# [lib]
+# crate-type = ["dylib"]
+
 [build-dependencies]
 bindgen = "0.71.1"
+
+[features]
+# Features named *-dialect result in #defines being defined in wrapper.h of
+# the form CARGO_FEATURE_FAMILY_DIALECTNAME_DIALECT
+circt-sv-dialect = ["circt-comb-dialect", "circt-hw-dialect", "circt-ltl-dialect"]
+circt-hw-dialect = ["circt-comb-dialect"]
+circt-ltl-dialect = ["circt-hw-dialect", "circt-comb-dialect"]
+circt-comb-dialect = []
+

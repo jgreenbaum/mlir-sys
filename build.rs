@@ -30,11 +30,21 @@ fn run() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=wrapper.h");
     println!("cargo:rustc-link-search={}", llvm_config("--libdir")?);
 
+    // Any CIRCT libs required?
+    let circt_features: Vec<(String, String)> = std::env::vars()
+        .filter(|(var, _value)| var.starts_with("CARGO_FEATURE_CIRCT") && var.ends_with("_DIALECT"))
+        .collect();
+
     for entry in read_dir(llvm_config("--libdir")?)? {
         if let Some(name) = entry?.path().file_name().and_then(OsStr::to_str) {
             if name.starts_with("libMLIR") {
                 if let Some(name) = parse_archive_name(name) {
-                    println!("cargo:rustc-link-lib=static={name}");
+                    println!("cargo:rustc-link-lib={name}");
+                }
+            }
+            if circt_features.len() > 0 && name.starts_with("libCIRCT") {
+                if let Some(name) = parse_archive_name(name) {
+                    println!("cargo:rustc-link-lib={name}");
                 }
             }
         }
@@ -76,9 +86,16 @@ fn run() -> Result<(), Box<dyn Error>> {
         println!("cargo:rustc-link-lib={name}");
     }
 
-    bindgen::builder()
+    let mut builder = bindgen::builder()
         .header("wrapper.h")
-        .clang_arg(format!("-I{}", llvm_config("--includedir")?))
+        .clang_arg(format!("-I{}", llvm_config("--includedir")?));
+
+    // Add #defines for optional CIRCT features
+    for (var, _value) in circt_features {
+        builder = builder.clang_arg(format!("-D{var}"));
+    }
+
+    builder
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
         .generate()
         .unwrap()
